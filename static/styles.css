@@ -1,0 +1,24 @@
+body { background-color: #000000; color: #ffffff; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+.navbar { background-color: #000000; border-bottom: 1px solid #262626; }
+.brand-badge { background-color: #ffffff; color: #000000; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 6px; margin-right: 0.5rem; }
+.stat-card, .panel-box { background-color: #0a0a0a; border: 1px solid #262626; border-radius: 14px; padding: 1.25rem; }
+.stat-value { font-size: 1.85rem; font-weight: 700; color: #ffffff; }
+.preset-pill { background-color: #141414; color: #ffffff; border: 1px solid #333333; border-radius: 999px; font-size: 0.78rem; padding: 0.25rem 0.75rem; }
+.preset-pill:hover { background-color: #ffffff; color: #000000; }
+.goal-progress { height: 8px; background-color: #1f1f1f; border-radius: 999px; overflow: hidden; }
+.goal-progress-bar { background-color: #ffffff; height: 100%; border-radius: 999px; }
+.form-control, .form-select { background-color: #000000; border: 1px solid #2e2e2e; border-radius: 10px; color: #ffffff; }
+.form-control:focus, .form-select:focus { background-color: #000000; border-color: #ffffff; color: #ffffff; box-shadow: none; }
+.btn-fitness { background-color: #ffffff; color: #000000; border: none; border-radius: 999px; font-weight: 700; }
+.btn-fitness:hover { background-color: #d4d4d4; color: #000000; }
+.btn-outline-fitness { background-color: transparent; color: #ffffff; border: 1px solid #ffffff; border-radius: 999px; font-weight: 600; }
+.btn-outline-fitness:hover { background-color: #ffffff; color: #000000; }
+.physique-card { background-color: #000000; border: 1px solid #262626; border-radius: 12px; overflow: hidden; }
+.physique-img { width: 100%; height: 150px; object-fit: cover; filter: grayscale(100%) contrast(1.1); }
+.physique-placeholder { height: 150px; background: #050505; display: flex; align-items: center; justify-content: center; color: #737373; font-size: 0.85rem; }
+.table { color: #e5e5e5; --bs-table-bg: transparent; --bs-table-striped-bg: #050505; --bs-table-border-color: #262626; }
+.badge-high { background-color: #171717; color: #ffffff; border: 1px solid #ffffff; }
+.badge-moderate { background-color: #171717; color: #a3a3a3; border: 1px solid #737373; }
+.badge-light { background-color: #0a0a0a; color: #737373; border: 1px solid #404040; }
+.modal-content { background-color: #0a0a0a; border: 1px solid #333333; color: #ffffff; }
+footer { margin-top: auto; background-color: #000000; border-top: 1px solid #262626; color: #a3a3a3; padding: 1.25rem 0; }

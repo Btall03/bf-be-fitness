@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BF | BE FITNESS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark py-3 mb-4">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span class="navbar-brand fw-bold fs-4 mb-0"><span class="brand-badge">BF</span> BE FITNESS</span>
+            <span class="text-secondary small">CS50x 2026 Final Project</span>
+        </div>
+    </nav>
+    <main class="container pb-5">
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3"><div class="stat-card"><div class="text-secondary small text-uppercase">Workouts Logged</div><div class="stat-value">{{ total_workouts }} / {{ goals.weekly_sessions }}</div><div class="small text-secondary">Weekly session target</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card"><div class="text-secondary small text-uppercase">Total Duration</div><div class="stat-value">{{ total_duration }} min</div><div class="small text-secondary">Avg {{ avg_duration }} min / session</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card"><div class="text-secondary small text-uppercase">Calories Burned</div><div class="stat-value">{{ "{:,}".format(total_calories) }}</div><div class="small text-secondary">Goal: {{ "{:,}".format(goals.calorie_goal) }} kcal</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card"><div class="text-secondary small text-uppercase">Goal Progress</div><div class="stat-value">{{ goal_pct }}%</div><div class="small text-secondary">Target Weight: {{ goals.target_weight }} kg</div></div></div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 d-flex flex-column gap-3">
+                <div class="panel-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2"><h6 class="fw-bold text-uppercase mb-0 text-white">Set Your Goals</h6><span class="small fw-semibold text-white">{{ goal_pct }}% Completed</span></div>
+                    <div class="goal-progress mb-3"><div class="goal-progress-bar" style="width: {{ goal_pct }}%;"></div></div>
+                    <form action="{{ url_for('update_goal') }}" method="POST">
+                        <div class="row g-2 mb-3">
+                            <div class="col-4"><label class="form-label small text-secondary">Calorie Goal</label><input type="number" name="calorie_goal" class="form-control form-control-sm" value="{{ goals.calorie_goal }}" min="100" required></div>
+                            <div class="col-4"><label class="form-label small text-secondary">Target (kg)</label><input type="number" step="0.1" name="target_weight" class="form-control form-control-sm" value="{{ goals.target_weight }}" min="20" required></div>
+                            <div class="col-4"><label class="form-label small text-secondary">Sessions</label><input type="number" name="weekly_sessions" class="form-control form-control-sm" value="{{ goals.weekly_sessions }}" min="1" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-fitness btn-sm w-100 py-2">Save Goals</button>
+                    </form>
+                </div>
+                <div class="panel-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold text-uppercase mb-0 text-white">Quick Log</h6>
+                        <div class="d-flex gap-1">
+                            <button type="button" class="preset-pill" onclick="fillPreset('Strength Training', 'High', 60, 480)">+ Strength</button>
+                            <button type="button" class="preset-pill" onclick="fillPreset('HIIT', 'High', 35, 420)">+ HIIT</button>
+                            <button type="button" class="preset-pill" onclick="fillPreset('Cardio', 'Moderate', 45, 390)">+ Cardio</button>
+                        </div>
+                    </div>
+                    <form action="{{ url_for('add_workout') }}" method="POST" class="mt-2">
+                        <div class="row g-2 mb-2">
+                            <div class="col-7"><label class="form-label small text-secondary">Category</label><select id="catInput" name="category" class="form-select form-select-sm"><option value="Strength Training">Strength Training</option><option value="HIIT">HIIT</option><option value="Cardio">Cardio</option><option value="Mobility & Core">Mobility & Core</option></select></div>
+                            <div class="col-5"><label class="form-label small text-secondary">Intensity</label><select id="intInput" name="intensity" class="form-select form-select-sm"><option value="High">High</option><option value="Moderate">Moderate</option><option value="Light">Light</option></select></div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6"><label class="form-label small text-secondary">Duration (min)</label><input id="durInput" type="number" name="duration" class="form-control form-control-sm" value="45" min="1" required></div>
+                            <div class="col-6"><label class="form-label small text-secondary">Calories (kcal)</label><input id="calInput" type="number" name="calories" class="form-control form-control-sm" value="380" min="1" required></div>
+                        </div>
+                        <div class="mb-3"><label class="form-label small text-secondary">Notes</label><input type="text" name="notes" class="form-control form-control-sm" placeholder="Session notes..."></div>
+                        <button type="submit" class="btn btn-fitness w-100 py-2">Add Session</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-8 d-flex flex-column gap-3">
+                <div class="panel-box">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div><h6 class="fw-bold text-uppercase mb-0 text-white">Body Check-In &amp; Physique Tracker</h6><span class="small text-secondary">Capture live camera snapshot or upload progress photo</span></div>
+                        <button type="button" class="btn btn-outline-fitness btn-sm px-3" data-bs-toggle="modal" data-bs-target="#cameraModal" onclick="startCamera()">Open Camera</button>
+                    </div>
+                    <form action="{{ url_for('upload_physique') }}" method="POST" enctype="multipart/form-data" class="row g-2 align-items-end mb-3">
+                        <div class="col-md-5"><label class="form-label small text-secondary">Select / Capture Photo</label><input id="photoFileInput" type="file" name="photo" accept="image/*" capture="user" class="form-control form-control-sm" required></div>
+                        <div class="col-md-2"><label class="form-label small text-secondary">Weight (kg)</label><input type="number" step="0.1" name="weight_kg" class="form-control form-control-sm" value="77.5" required></div>
+                        <div class="col-md-3"><label class="form-label small text-secondary">Check-In Note</label><input type="text" name="note" class="form-control form-control-sm" placeholder="e.g., Week 1"></div>
+                        <div class="col-md-2"><button type="submit" class="btn btn-fitness btn-sm w-100 py-2">Upload Photo</button></div>
+                    </form>
+                    <div class="row g-2">
+                        {% if physique_logs %}
+                            {% for item in physique_logs %}
+                            <div class="col-6 col-md-4"><div class="physique-card"><img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" class="physique-img" alt="Physique"><div class="p-2 d-flex justify-content-between align-items-center"><div><div class="small fw-bold text-white">{{ item.weight_kg }} kg</div><div class="text-secondary" style="font-size: 0.72rem;">{{ item.logged_at }}{% if item.note %} &bull; {{ item.note }}{% endif %}</div></div><form action="{{ url_for('delete_physique', photo_id=item.id) }}" method="POST"><button type="submit" class="btn btn-sm btn-outline-light py-0 px-2" style="font-size: 0.7rem;">&times;</button></form></div></div></div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-6"><div class="physique-card"><div class="physique-placeholder">No photo captured yet</div><div class="p-2 small text-secondary">Use "Open Camera" or "Upload Photo" to log your check-in.</div></div></div>
+                            <div class="col-6"><div class="physique-card"><div class="physique-placeholder">Target: {{ goals.target_weight }} kg</div><div class="p-2 small text-secondary">Track visual progress alongside your goals.</div></div></div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="panel-box flex-grow-1">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h6 class="fw-bold text-uppercase mb-0 text-white">Workout History</h6>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="noteSearch" class="form-control form-control-sm" placeholder="Search notes...">
+                            <form method="GET" action="{{ url_for('index') }}">
+                                <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+                                    <option value="All" {% if category_filter == 'All' %}selected{% endif %}>All Categories</option>
+                                    <option value="Strength Training" {% if category_filter == 'Strength Training' %}selected{% endif %}>Strength Training</option>
+                                    <option value="HIIT" {% if category_filter == 'HIIT' %}selected{% endif %}>HIIT</option>
+                                    <option value="Cardio" {% if category_filter == 'Cardio' %}selected{% endif %}>Cardio</option>
+                                    <option value="Mobility & Core" {% if category_filter == 'Mobility & Core' %}selected{% endif %}>Mobility & Core</option>
+                                </select>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle mb-0" id="workoutsTable">
+                            <thead><tr class="text-secondary small"><th>Category</th><th>Intensity</th><th>Duration</th><th>Calories</th><th>Notes</th><th></th></tr></thead>
+                            <tbody>
+                                {% for workout in workouts %}
+                                <tr>
+                                    <td class="fw-semibold">{{ workout.category }}</td>
+                                    <td>{% if workout.intensity == 'High' %}<span class="badge badge-high">HIGH</span>{% elif workout.intensity == 'Moderate' %}<span class="badge badge-moderate">MODERATE</span>{% else %}<span class="badge badge-light">LIGHT</span>{% endif %}</td>
+                                    <td>{{ workout.duration }} min</td>
+                                    <td>{{ workout.calories }} kcal</td>
+                                    <td class="small text-secondary">{{ workout.notes or '—' }}</td>
+                                    <td class="text-end"><form action="{{ url_for('delete_workout', workout_id=workout.id) }}" method="POST" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-light py-0 px-2">Delete</button></form></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <div class="modal fade" id="cameraModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+            <div class="modal-header border-secondary"><h6 class="modal-title fw-bold">Body Check-In Camera</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="stopCamera()"></button></div>
+            <div class="modal-body text-center"><video id="cameraStream" autoplay playsinline class="w-100 rounded border border-secondary mb-2" style="max-height: 300px; background: #000;"></video><canvas id="cameraCanvas" class="d-none"></canvas><div id="cameraStatus" class="small text-secondary">Allow camera access to capture your progress photo.</div></div>
+            <div class="modal-footer border-secondary"><button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal" onclick="stopCamera()">Cancel</button><button type="button" class="btn btn-fitness btn-sm px-4" onclick="capturePhoto()">Capture Snapshot</button></div>
+        </div></div>
+    </div>
+    <footer><div class="container d-flex flex-wrap justify-content-between align-items-center small"><span><strong class="text-white">BF — BE FITNESS</strong> &bull; Created by <strong class="text-white">Btall 03</strong></span><span>CS50x 2026 Final Project</span></div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let activeStream = null;
+        function fillPreset(c, i, d, cal) { document.getElementById('catInput').value = c; document.getElementById('intInput').value = i; document.getElementById('durInput').value = d; document.getElementById('calInput').value = cal; }
+        document.getElementById('noteSearch').addEventListener('input', function () { const q = this.value.toLowerCase(); document.querySelectorAll('#workoutsTable tbody tr').forEach(r => { r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none'; }); });
+        async function startCamera() { try { activeStream = await navigator.mediaDevices.getUserMedia({ video: true }); document.getElementById('cameraStream').srcObject = activeStream; } catch (e) { document.getElementById('cameraStatus').textContent = "Camera unavailable. Use file upload instead."; } }
+        function stopCamera() { if (activeStream) { activeStream.getTracks().forEach(t => t.stop()); activeStream = null; } }
+        function capturePhoto() { const v = document.getElementById('cameraStream'), c = document.getElementById('cameraCanvas'); if (!activeStream) return; c.width = v.videoWidth || 640; c.height = v.videoHeight || 480; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); c.toBlob(b => { const dt = new DataTransfer(); dt.items.add(new File([b], "body_checkin.jpg", { type: "image/jpeg" })); document.getElementById('photoFileInput').files = dt.files; stopCamera(); bootstrap.Modal.getInstance(document.getElementById('cameraModal')).hide(); }, "image/jpeg"); }
+    </script>
+</body>
+</html>
